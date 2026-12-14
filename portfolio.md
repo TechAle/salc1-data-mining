@@ -1,16 +1,13 @@
 ---
 name: SalC1 Data Mining
-tagline: Cosa dicono i dati di un server Minecraft
-description: Pipeline di estrazione e analisi su 600 GB di dati di un server anarchy, dai file di regione ai grafici. Elaborazione a blocchi, decompressione dei chunk in C, analisi con pandas, NumPy e matplotlib.
-highlight: 600 GB elaborati a blocchi
+tagline: 600 GB di dati grezzi, elaborati a blocchi
+description: Pipeline di estrazione e analisi su 600 GB di dati binari, dalla decompressione dei chunk in C ai grafici con pandas, NumPy e matplotlib. Il vincolo era non caricarli mai in memoria.
+highlight: 600 GB · C e Python · KDE
 stack:
-  - Python
-  - pandas
-  - NumPy
-  - matplotlib
-languages: [Python, C]
+  linguaggi: [Python, C]
+  dati: [pandas, NumPy, matplotlib]
 types: [tool, data-analysis]
-priority: 3
+priority: 2
 status: finished
 start_date: 2020-09
 end_date: 2021-03
@@ -42,7 +39,7 @@ Progetto personale, interamente mio: la decompressione e l'analisi dei file di r
 
 **Cosa mostrano i grafici**
 
-- **Mappa di calore**: la densità delle morti in un'area di 200 blocchi per lato intorno allo spawn. Più il colore è caldo, più morti ci sono in quella zona.
+- **Mappa di calore**: la densità delle morti in un'area di 200 blocchi per lato intorno allo spawn (il punto di partenza della mappa). Più il colore è caldo, più morti ci sono in quella zona.
 - **Top 5 killer**: per i primi cinque giocatori, la percentuale di uccisioni sul totale registrato. La barra è la percentuale, il numero accanto la ripete.
 - **Tempo di gioco totale**: i minuti passati online dai primi cinque giocatori, con la percentuale sul tempo complessivo di tutti gli utenti.
 
@@ -52,7 +49,7 @@ Progetto personale, interamente mio: la decompressione e l'analisi dei file di r
 - **Estrae kill e morti**: da tabelle e log, con arma, uccisore, vittima e coordinate della morte.
 - **Analizza le sessioni**: tempo di gioco, tempo AFK, morti per giocatore, protezione del core.
 - **Costruisce le classifiche**: i primi cinque per kill, morti, tempo totale, tempo AFK, mob uccisi.
-- **Disegna la mappa di calore**: densità delle morti intorno allo spawn, con una stima di densità (KDE) invece di un semplice conteggio.
+- **Disegna la mappa di calore**: densità delle morti intorno allo spawn, con una stima di densità (KDE, una funzione che misura quanto sono concentrati i punti) invece di un semplice conteggio.
 - **Converte la mappa in immagine**: i colori dei blocchi diventano un PNG, con uno script Perl che riproduce la palette del gioco.
 - **Risolve gli identificativi**: da UUID a nome utente, con un dizionario salvato su file.
 
@@ -99,12 +96,12 @@ Tre risultati che raccontano il dataset meglio di qualsiasi descrizione.
 
 - **C per i chunk**: decomprimere migliaia di blocchi zlib in Python richiede troppo tempo e memoria; il C fa quel lavoro e restituisce solo i numeri che servono.
 - **Pickle invece di CSV per i dati intermedi**: caricamento molto più rapido e tipi preservati, a costo di un formato non leggibile a occhio.
-- **pandas per le aggregazioni, NumPy per la matematica**: `groupby` e `value_counts` per le classifiche, array per le coordinate e la densità.
+- **pandas per le tabelle, NumPy per la geometria**: le classifiche sono raggruppamenti, la mappa è un array su griglia, e tenerli separati evita di convertire coordinate in DataFrame a ogni passo.
 - **KDE per la mappa di calore**: `scipy.stats.gaussian_kde` su una griglia, invece di contare i punti in celle fisse.
 - **Notebook separati per domanda**: chunk, kill, sessioni, mappa. Ogni notebook si può leggere da solo, dall'inizio alla fine.
 
 ## Stato e limiti
 
-Progetto concluso, non più mantenuto: le analisi sono quelle che volevo fare, e i risultati sono nel repository.
+Progetto concluso: le analisi sono quelle che volevo fare, e i risultati sono nel repository.
 
 I limiti, e sono reali: **i dati non sono inclusi**, perché appartengono al proprietario del server, quindi i notebook non girano senza i file originali; `main.py` è rimasto un segnaposto per una visualizzazione unica che non ho mai scritto; alcuni percorsi nei notebook sono legati alla mia macchina; e non c'è un test, perché ogni analisi era una verifica a sé.
